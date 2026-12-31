@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="rw">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Notes App</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 480px;
+      margin: 24px auto;
+      padding: 0 16px;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    h1 { font-size: 1.4rem; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; }
+    input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #0f766e;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    ul { list-style: none; padding: 0; margin-top: 16px; }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .del { background: #dc2626; padding: 6px 10px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>Notes App</h1>
+  <div class="row">
+    <input id="noteInput" type="text" placeholder="Andika inyandiko..." />
+    <button id="addBtn">Bika</button>
+  </div>
+  <ul id="list"></ul>
+
+  <script>
+    const KEY = "my_pwa_notes_v1";
+    const input = document.getElementById("noteInput");
+    const list = document.getElementById("list");
+
+    const loadNotes = () => JSON.parse(localStorage.getItem(KEY) || "[]");
+    const saveNotes = (items) => localStorage.setItem(KEY, JSON.stringify(items));
+
+    function render() {
+      const notes = loadNotes();
+      list.innerHTML = "";
+      notes.forEach((text, i) => {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = text;
+
+        const btn = document.createElement("button");
+        btn.textContent = "Siba";
+        btn.className = "del";
+        btn.onclick = () => {
+          notes.splice(i, 1);
+          saveNotes(notes);
+          render();
+        };
+
+        li.append(span, btn);
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById("addBtn").onclick = () => {
+      const val = input.value.trim();
+      if (!val) return;
+      const notes = loadNotes();
+      notes.unshift(val);
+      saveNotes(notes);
+      input.value = "";
+      render();
+    };
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+
+    render();
+  </script>
+</body>
+</html>
