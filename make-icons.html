@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <script>
+    function downloadIcon(size, filename) {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext("2d");
+
+      // Background (#0f766e)
+      ctx.fillStyle = "#0f766e";
+      ctx.fillRect(0, 0, size, size);
+
+      // White note card
+      const pad = size * 0.22;
+      const w = size - pad * 2;
+      const h = size - pad * 2;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.roundRect(pad, pad, w, h, size * 0.08);
+      ctx.fill();
+
+      // Lines inside note
+      ctx.fillStyle = "#0f766e";
+      const lineH = size * 0.05;
+      const gap = size * 0.11;
+      for (let i = 0; i < 3; i++) {
+        ctx.fillRect(pad + w * 0.16, pad + h * 0.24 + i * gap, w * (i === 2 ? 0.45 : 0.68), lineH);
+      }
+
+      const a = document.createElement("a");
+      a.download = filename;
+      a.href = c.toDataURL("image/png");
+      a.click();
+    }
+
+    downloadIcon(192, "icon-192.png");
+    downloadIcon(512, "icon-512.png");
+  </script>
+</body>
+</html>
